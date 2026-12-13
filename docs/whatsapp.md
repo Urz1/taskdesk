@@ -32,7 +32,7 @@ Only the numbers on your allowlist. Every other sender, every group, status and 
 
 ## Where the data is
 
-- `<data>/whatsapp/<person>/config.json`: the allowlist, the chat task, settings.
+- `<data>/whatsapp/<person>/config.json`: the allowlist, the chat task, settings. A file that does not read is kept as `config.json.broken-<time>` (one log line) and the next change starts a new one.
 - `<data>/whatsapp/<person>/auth/`: the linked-device keys (folder mode 0700). Whoever has these can read the number's chats.
 - `<data>/whatsapp/<person>/chat/YYYY-MM.jsonl`: every message in and out, so the agent can look up older messages.
 - The chat's own folder in your home (default `~/.claude/wa`): the agent's notes for the chat (`threads.md`, reminder lists). To use another folder, set `"notes": "assistant/wa"` (relative to your home, or `~/…`) in `config.json`. A path outside your home is ignored.

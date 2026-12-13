@@ -214,3 +214,19 @@ test('unlink while connect() is awaiting version check aborts without creating a
     wa.setBaileysForTest(null);
   }
 });
+
+test('a config.json that does not read is kept, not written over (#2068)', () => {
+  const d = path.join(dir, 'data', 'whatsapp', 'ann');
+  fs.mkdirSync(d, { recursive: true });
+  const cut = '{"allow":["15550100"],"taskId":"task_1","notes":".claude/wa"';
+  fs.writeFileSync(path.join(d, 'config.json'), cut);
+  assert.deepEqual(wa.readConfig('ann'), { allow: [] });
+  const kept = fs.readdirSync(d).filter((f) => f.startsWith('config.json.broken-'));
+  assert.equal(kept.length, 1);
+  assert.equal(fs.readFileSync(path.join(d, kept[0]), 'utf8'), cut);
+  wa.setAllow({ person: 'ann', actor: { kind: 'person' } } as never, ['15550101']);
+  assert.deepEqual(wa.readConfig('ann').allow, ['15550101']);
+  assert.equal(fs.readFileSync(path.join(d, kept[0]), 'utf8'), cut, 'the old file is still there');
+  assert.deepEqual(wa.readConfig('nobody'), { allow: [] }, 'a missing file starts empty and leaves nothing behind');
+  assert.ok(!fs.existsSync(path.join(dir, 'data', 'whatsapp', 'nobody')));
+});

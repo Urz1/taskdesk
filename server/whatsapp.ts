@@ -142,7 +142,15 @@ export function readConfig(person: string | null): WaConfig {
   try {
     const c = JSON.parse(fs.readFileSync(configFile(person), 'utf8')) as WaConfig;
     return { allow: Array.isArray(c.allow) ? c.allow.map(normalizeNumber).filter((x): x is string => !!x) : [], taskId: c.taskId ?? null, replyTo: c.replyTo ?? null, avatar: c.avatar ?? null, guests: c.guests ?? {}, invites: c.invites ?? {}, line: c.line ?? null, notes: typeof c.notes === 'string' ? c.notes : null };
-  } catch {
+  } catch (e) {
+    // Only a missing file starts empty. A file that does not read stays next to it (never written over) and the next save starts a new one.
+    if ((e as NodeJS.ErrnoException).code !== 'ENOENT') {
+      const aside = `${configFile(person)}.broken-${Date.now()}`;
+      try {
+        fs.renameSync(configFile(person), aside);
+        console.error(`[whatsapp] config.json did not read; kept as ${path.basename(aside)}`);
+      } catch {}
+    }
     return { allow: [] };
   }
 }
